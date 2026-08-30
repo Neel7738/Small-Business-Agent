@@ -1,0 +1,10 @@
+# Security Secrets & Databases
+.env
+google.env
+*.db
+ai_reviews.db
+
+# Python Caches & Environments
+__pycache__/
+*.pyc
+.venv/
