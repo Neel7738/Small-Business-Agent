@@ -1,10 +1,9 @@
 import urllib.request
 import json
 
-# 1. The fake customer review
+# Test customer review
 customer_review = "The food was great but we waited 45 minutes for a table!"
 
-# 2. Package the instructions for the API
 payload = {
     "model": "llama3.2:1b",
     "messages": [
@@ -20,7 +19,6 @@ payload = {
     "stream": False
 }
 
-# 3. Fire the request directly to your local Ollama server
 req = urllib.request.Request(
     "http://localhost:11434/api/chat", 
     data=json.dumps(payload).encode('utf-8'),
@@ -29,7 +27,6 @@ req = urllib.request.Request(
 
 print("Drafting response instantly...")
 
-# 4. Read and print the result
 try:
     with urllib.request.urlopen(req) as response:
         result = json.loads(response.read().decode('utf-8'))

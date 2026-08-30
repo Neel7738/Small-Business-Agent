@@ -1,10 +1,10 @@
 import os
 from dotenv import load_dotenv
 
-# Load from .env or google.env in backend folder
+# Load .env file from backend directory
 backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(backend_dir, ".env"))
-load_dotenv(os.path.join(backend_dir, "google.env"))
+load_dotenv()
 
 class Settings:
     PROJECT_NAME: str = "AI Review Management Agent"
