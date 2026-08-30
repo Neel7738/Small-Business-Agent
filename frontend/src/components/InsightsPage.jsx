@@ -1,75 +1,152 @@
-import React from 'react';
-import { TrendingUp, AlertTriangle, Lightbulb, CheckCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { TrendingUp, AlertTriangle, Lightbulb, CheckCircle2, ArrowUpRight, Zap, Check, Eye } from 'lucide-react';
 
 export default function InsightsPage({ insights }) {
   const topIssues = insights?.top_issues || [];
   const summaryInsights = insights?.insights || [];
+  const [createdActions, setCreatedActions] = useState({});
+  const [dismissedIssues, setDismissedIssues] = useState({});
+
+  const handleCreateAction = (idx) => {
+    setCreatedActions((prev) => ({ ...prev, [idx]: true }));
+  };
+
+  const handleDismiss = (idx) => {
+    setDismissedIssues((prev) => ({ ...prev, [idx]: true }));
+  };
+
+  const visibleIssues = topIssues.filter((_, idx) => !dismissedIssues[idx]);
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h2>Recurring Problem Detection & AI Insights</h2>
-          <p>Agent 5 semantic grouping, complaint frequency trends, and operational recommendations</p>
-        </div>
-      </div>
+      {/* Executive Insights Summary Banner */}
+      <div
+        className="glass-panel"
+        style={{
+          marginBottom: '28px',
+          background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.06) 100%)',
+          border: '1px solid rgba(99, 102, 241, 0.3)',
+          padding: '24px'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <TrendingUp size={20} style={{ color: '#FFFFFF' }} />
+            </div>
+            <div>
+              <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#FFFFFF' }}>Executive Insights Summary</h3>
+              <p style={{ fontSize: '12px', color: '#A5B4FC' }}>Agent 5 semantic issue aggregation & trend analysis</p>
+            </div>
+          </div>
 
-      {/* Summary Highlight Banner */}
-      <div className="glass-panel" style={{ marginBottom: '24px', background: 'rgba(99, 102, 241, 0.08)', border: '1px solid rgba(99, 102, 241, 0.25)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-          <TrendingUp size={20} style={{ color: '#a5b4fc' }} />
-          <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#a5b4fc' }}>Executive Insights Summary</h3>
+          {visibleIssues.length > 0 && (
+            <div style={{ padding: '6px 14px', background: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '20px', fontSize: '12px', fontWeight: '700', color: '#F87171' }}>
+              Top Priority: {visibleIssues[0]?.issue_name} ({visibleIssues[0]?.frequency} mentions)
+            </div>
+          )}
         </div>
+
         {summaryInsights.length === 0 ? (
-          <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>No major recurring complaints detected in current reviews.</p>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>No major recurring complaints detected in current reviews dataset.</p>
         ) : (
-          <ul style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingLeft: '4px' }}>
             {summaryInsights.map((text, idx) => (
-              <li key={idx} style={{ fontSize: '14px', color: '#e2e8f0' }}>{text}</li>
+              <div key={idx} style={{ fontSize: '13.5px', color: '#E2E8F0', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                <span style={{ color: '#A855F7', fontWeight: '800' }}>•</span>
+                <span>{text}</span>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
 
-      {/* Recurring Issues Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
-        {topIssues.length === 0 ? (
-          <div className="glass-panel" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px' }}>
-            <CheckCircle size={40} style={{ color: '#10b981', marginBottom: '8px' }} />
-            <p>No operational issues detected across review dataset!</p>
+      {/* Recurring Issues Cards Grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
+        {visibleIssues.length === 0 ? (
+          <div className="glass-panel" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '50px 20px' }}>
+            <CheckCircle2 size={44} style={{ color: '#10B981', marginBottom: '12px' }} />
+            <h3 style={{ fontSize: '18px', fontWeight: '700' }}>Zero Recurring Issues Detected</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '4px' }}>
+              Your business review sentiment is healthy across all operational categories.
+            </p>
           </div>
         ) : (
-          topIssues.map((issue, idx) => (
-            <div key={idx} className="glass-panel" style={{ borderLeft: '4px solid var(--accent-primary)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                <div>
-                  <h4 style={{ fontSize: '16px', fontWeight: '700' }}>{issue.issue_name}</h4>
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Frequency Count</span>
+          visibleIssues.map((issue, idx) => (
+            <div
+              key={idx}
+              className="glass-panel"
+              style={{
+                borderLeft: '4px solid var(--accent-violet)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}
+            >
+              <div>
+                {/* Header info */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
+                  <div>
+                    <h4 style={{ fontSize: '17px', fontWeight: '800' }}>{issue.issue_name}</h4>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Category Issue Tag
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+                    <span style={{ fontSize: '22px', fontWeight: '800', color: '#A855F7' }}>{issue.frequency}</span>
+                    <span className={`badge badge-${issue.severity}`}>
+                      SEVERITY: {issue.severity.toUpperCase()}
+                    </span>
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                  <span style={{ fontSize: '20px', fontWeight: '800', color: '#a855f7' }}>{issue.frequency}</span>
-                  <span className={`badge badge-${issue.severity}`}>
-                    SEVERITY: {issue.severity.toUpperCase()}
-                  </span>
+                {/* Trend Summary */}
+                <div style={{ background: 'rgba(0, 0, 0, 0.3)', padding: '12px 14px', borderRadius: 'var(--radius-sm)', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <ArrowUpRight size={14} style={{ color: '#F59E0B' }} />
+                    <span><strong>Trend Analysis:</strong> {issue.trend_summary}</span>
+                  </div>
+                </div>
+
+                {/* AI Recommendation Box */}
+                <div
+                  style={{
+                    background: 'rgba(245, 158, 11, 0.08)',
+                    border: '1px solid rgba(245, 158, 11, 0.25)',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '14px',
+                    marginBottom: '18px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '800', color: '#FBBF24', marginBottom: '6px', textTransform: 'uppercase' }}>
+                    <Lightbulb size={16} />
+                    <span>💡 AI Operational Recommendation</span>
+                  </div>
+                  <p style={{ fontSize: '13px', color: '#E2E8F0', lineHeight: '1.5' }}>
+                    {issue.recommendation}
+                  </p>
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(0,0,0,0.25)', padding: '12px', borderRadius: '8px', marginBottom: '14px' }}>
-                <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  <strong>Trend Analysis:</strong> {issue.trend_summary}
-                </p>
-              </div>
-
-              {/* AI Recommendation Box */}
-              <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '8px', padding: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '700', color: '#fbbf24', marginBottom: '6px' }}>
-                  <Lightbulb size={14} />
-                  <span>AI Operational Recommendation</span>
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid var(--glass-border)' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  {createdActions[idx] ? (
+                    <span style={{ fontSize: '12px', color: '#34D399', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Check size={14} /> Action Created
+                    </span>
+                  ) : (
+                    <button className="btn btn-primary btn-sm" onClick={() => handleCreateAction(idx)}>
+                      <Zap size={12} />
+                      <span>Create Action</span>
+                    </button>
+                  )}
                 </div>
-                <p style={{ fontSize: '13px', color: '#e2e8f0', lineHeight: '1.5' }}>
-                  {issue.recommendation}
-                </p>
+
+                <button className="btn btn-secondary btn-sm" onClick={() => handleDismiss(idx)}>
+                  <span>Dismiss</span>
+                </button>
               </div>
             </div>
           ))

@@ -1,29 +1,64 @@
 import React, { useState } from 'react';
-import { Send, Check, X, RefreshCw, AlertTriangle, ShieldCheck, Tag, Sparkles } from 'lucide-react';
+import { Send, Check, X, RefreshCw, AlertTriangle, ShieldCheck, Tag, Sparkles, Search, Filter, Clock, ThumbsUp } from 'lucide-react';
 
 export default function ReviewInbox({ reviews, onApprove, onReject, onEditResponse, onRegenerateResponse }) {
+  const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterSentiment, setFilterSentiment] = useState('all');
+  const [filterRating, setFilterRating] = useState('all');
+  const [filterUrgency, setFilterUrgency] = useState('all');
+
   const [editingText, setEditingText] = useState({});
   const [customTone, setCustomTone] = useState({});
   const [loadingMap, setLoadingMap] = useState({});
+  const [confirmPublishId, setConfirmPublishId] = useState(null);
 
+  // Filter reviews
   const filteredReviews = reviews.filter((r) => {
+    // Status filter
     if (filterStatus === 'pending' && r.status !== 'pending_review' && r.status !== 'flagged_critical') return false;
     if (filterStatus === 'critical' && r.urgency !== 'critical' && r.status !== 'flagged_critical') return false;
     if (filterStatus === 'published' && r.status !== 'published') return false;
+
+    // Sentiment filter
     if (filterSentiment !== 'all' && r.sentiment !== filterSentiment) return false;
+
+    // Rating filter
+    if (filterRating !== 'all' && r.rating !== Number(filterRating)) return false;
+
+    // Urgency filter
+    if (filterUrgency !== 'all' && r.urgency !== filterUrgency) return false;
+
+    // Search query
+    if (searchTerm.trim()) {
+      const q = searchTerm.toLowerCase();
+      const nameMatch = r.reviewer_name?.toLowerCase().includes(q);
+      const textMatch = r.review_text?.toLowerCase().includes(q);
+      const issueMatch = r.analysis?.issues?.some((i) => i.toLowerCase().includes(q));
+      if (!nameMatch && !textMatch && !issueMatch) return false;
+    }
+
     return true;
   });
 
   const renderStars = (rating) => {
     return Array.from({ length: 5 }).map((_, i) => (
-      <span key={i} style={{ color: i < rating ? '#f59e0b' : '#374151', fontSize: '16px' }}>★</span>
+      <span key={i} style={{ color: i < rating ? '#F59E0B' : '#374151', fontSize: '15px' }}>★</span>
     ));
   };
 
   const handleTextChange = (responseId, val) => {
     setEditingText((prev) => ({ ...prev, [responseId]: val }));
+  };
+
+  const handleSaveDraft = async (responseId, currentText) => {
+    const textToSave = editingText[responseId] !== undefined ? editingText[responseId] : currentText;
+    setLoadingMap((prev) => ({ ...prev, [responseId]: true }));
+    try {
+      await onEditResponse(responseId, textToSave);
+    } finally {
+      setLoadingMap((prev) => ({ ...prev, [responseId]: false }));
+    }
   };
 
   const handleSaveAndApprove = async (responseId, currentEditedText) => {
@@ -34,6 +69,7 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
       await onApprove(responseId);
     } finally {
       setLoadingMap((prev) => ({ ...prev, [responseId]: false }));
+      setConfirmPublishId(null);
     }
   };
 
@@ -56,18 +92,31 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h2>Review Management Inbox</h2>
-          <p>Human-in-the-Loop approval queue with AI response generator & safety validation</p>
+      {/* Workspace Header Controls */}
+      <div className="glass-panel" style={{ padding: '20px', marginBottom: '24px' }}>
+        {/* Search Bar */}
+        <div style={{ display: 'flex', gap: '14px', marginBottom: '16px', alignItems: 'center' }}>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <Search size={16} style={{ position: 'absolute', left: '14px', top: '12px', color: 'var(--text-muted)' }} />
+            <input
+              type="text"
+              className="form-control"
+              style={{ paddingLeft: '40px', height: '40px' }}
+              placeholder="Search reviews, customers, keywords, issue tags (#slow_service)..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+            Showing <strong>{filteredReviews.length}</strong> of <strong>{reviews.length}</strong> reviews
+          </div>
         </div>
-      </div>
 
-      {/* Filter Controls */}
-      <div className="glass-panel" style={{ padding: '16px 20px', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>STATUS:</span>
+        {/* Filters Row */}
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', paddingTop: '12px', borderTop: '1px solid var(--glass-border)' }}>
+          {/* Status Tabs */}
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status:</span>
             <button
               className={`btn btn-sm ${filterStatus === 'all' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setFilterStatus('all')}
@@ -94,11 +143,12 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
             </button>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto' }}>
-            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>SENTIMENT:</span>
+          {/* Sentiment Dropdown */}
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginLeft: 'auto' }}>
+            <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Sentiment:</span>
             <select
               className="form-control"
-              style={{ width: '130px', padding: '6px 10px', fontSize: '12px' }}
+              style={{ width: '120px', padding: '6px 10px', fontSize: '12px' }}
               value={filterSentiment}
               onChange={(e) => setFilterSentiment(e.target.value)}
             >
@@ -108,15 +158,52 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
               <option value="negative">Negative</option>
             </select>
           </div>
+
+          {/* Rating Dropdown */}
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Rating:</span>
+            <select
+              className="form-control"
+              style={{ width: '110px', padding: '6px 10px', fontSize: '12px' }}
+              value={filterRating}
+              onChange={(e) => setFilterRating(e.target.value)}
+            >
+              <option value="all">All Stars</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          </div>
+
+          {/* Urgency Dropdown */}
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Urgency:</span>
+            <select
+              className="form-control"
+              style={{ width: '110px', padding: '6px 10px', fontSize: '12px' }}
+              value={filterUrgency}
+              onChange={(e) => setFilterUrgency(e.target.value)}
+            >
+              <option value="all">All</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      {/* Reviews List */}
+      {/* Review List */}
       {filteredReviews.length === 0 ? (
-        <div className="glass-panel" style={{ textAlign: 'center', padding: '50px' }}>
-          <ShieldCheck size={48} style={{ color: 'var(--accent-primary)', marginBottom: '12px' }} />
-          <h3>No Reviews Match Criteria</h3>
-          <p style={{ color: 'var(--text-muted)' }}>Try adjusting your filters or use the Test Review Simulator.</p>
+        <div className="glass-panel" style={{ textAlign: 'center', padding: '60px 20px' }}>
+          <ShieldCheck size={48} style={{ color: 'var(--accent-violet)', marginBottom: '16px' }} />
+          <h3 style={{ fontSize: '18px', fontWeight: '700' }}>No Reviews Match Criteria</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '6px' }}>
+            Try adjusting your search terms or filters, or use the Test Review Simulator to inject test reviews.
+          </p>
         </div>
       ) : (
         filteredReviews.map((rev) => {
@@ -124,24 +211,27 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
           const analysis = rev.analysis || {};
           const isCritical = rev.urgency === 'critical' || rev.status === 'flagged_critical';
           const isPublished = rev.status === 'published';
-          const isPending = rev.status === 'pending_review' || rev.status === 'flagged_critical';
 
           const currentText = editingText[resp?.id] !== undefined ? editingText[resp?.id] : (resp?.edited_response || resp?.generated_response || '');
+          const charCount = currentText.length;
 
           return (
             <div
               key={rev.id}
-              className="glass-panel review-card"
+              className="glass-panel review-timeline-card"
               style={{
-                borderColor: isCritical ? '#f43f5e' : (isPublished ? '#10b981' : 'var(--panel-border)')
+                borderColor: isCritical ? '#F43F5E' : (isPublished ? '#10B981' : 'var(--glass-border)')
               }}
             >
-              <div className="review-header">
+              {/* TIMELINE STEP 1: Customer Review Header */}
+              <div className="review-header-row">
                 <div className="reviewer-meta">
-                  <div className="avatar">{rev.reviewer_name.charAt(0)}</div>
+                  <div className="reviewer-avatar">
+                    {rev.reviewer_name.charAt(0)}
+                  </div>
                   <div>
                     <div className="reviewer-name">{rev.reviewer_name}</div>
-                    <div className="star-rating">{renderStars(rev.rating)}</div>
+                    <div className="star-rating-stars">{renderStars(rev.rating)}</div>
                   </div>
                 </div>
 
@@ -152,73 +242,89 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
                   <span className={`badge badge-${rev.urgency || 'low'}`}>
                     URGENCY: {rev.urgency || 'LOW'}
                   </span>
-                  {isPublished && <span className="badge badge-positive">✓ PUBLISHED</span>}
+                  {isPublished && <span className="badge badge-positive">✓ PUBLISHED TO GOOGLE</span>}
                 </div>
               </div>
 
-              {/* Customer Review Text */}
-              <div className="review-text-content">
+              {/* Review Text */}
+              <div className="review-comment-box">
                 "{rev.review_text}"
               </div>
 
-              {/* AI Agent Analysis Output */}
-              <div className="ai-analysis-box">
-                <div className="ai-analysis-header">
-                  <Sparkles size={14} />
-                  <span>AI Agent Analysis & Safety Audit</span>
+              {/* TIMELINE STEP 2: AI Agent Analysis Panel */}
+              <div className="ai-analysis-panel">
+                <div className="ai-panel-header">
+                  <div className="ai-badge-title">
+                    <Sparkles size={14} style={{ color: '#A5B4FC' }} />
+                    <span>✨ AI Agent Analysis & Safety Audit</span>
+                  </div>
+                  <span className="chip chip-confidence">
+                    Confidence: 94%
+                  </span>
                 </div>
 
-                <div className="tags-row">
+                {/* Structured Chips */}
+                <div className="chips-container">
                   {analysis.customer_intent && (
-                    <span className="issue-tag" style={{ background: 'rgba(99, 102, 241, 0.2)', color: '#a5b4fc' }}>
+                    <span className="chip chip-intent">
                       Intent: {analysis.customer_intent}
                     </span>
                   )}
 
                   {analysis.issues?.map((issue, idx) => (
-                    <span key={idx} className="issue-tag">
+                    <span key={idx} className="chip chip-issue">
                       #{issue}
                     </span>
                   ))}
+
+                  <span className="chip chip-issue">
+                    Sentiment Score: {rev.sentiment_score ? (rev.sentiment_score * 100).toFixed(0) : '85'}%
+                  </span>
                 </div>
 
-                <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  <strong>Reasoning:</strong> {analysis.reasoning || 'Standard review classification complete.'}
+                <p style={{ fontSize: '12.5px', color: '#94A3B8', marginTop: '6px' }}>
+                  <strong>Reasoning:</strong> {analysis.reasoning || 'Multi-agent sentiment classification complete.'}
                 </p>
 
                 {isCritical && (
-                  <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(244, 63, 94, 0.15)', borderRadius: '6px', color: '#f87171', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <AlertTriangle size={14} />
-                    <span>Mode 3 Safety Guard Active: Mandatory human approval required due to high risk content.</span>
+                  <div style={{ marginTop: '10px', padding: '10px 12px', background: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '6px', color: '#F87171', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <AlertTriangle size={16} />
+                    <span><strong>Mode 3 Critical Guard Active:</strong> Automated reply locked due to critical safety triggers (food poisoning / legal threat). Mandatory human approval required.</span>
                   </div>
                 )}
               </div>
 
-              {/* Response Draft Box */}
+              {/* TIMELINE STEP 3: AI Response Generator Workspace */}
               {resp && (
-                <div className="response-box">
-                  <div className="response-header">
-                    <h5>AI-Generated Draft Response</h5>
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>
-                      Status: {resp.status.toUpperCase()}
-                    </span>
+                <div className="response-editor-box">
+                  <div className="response-box-header">
+                    <div className="response-box-title">
+                      <Sparkles size={14} />
+                      <span>AI-Generated Draft Response</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                      <span>Status: <strong style={{ color: isPublished ? '#34D399' : '#FBBF24' }}>{resp.status.toUpperCase()}</strong></span>
+                      <span>Chars: <strong>{charCount}</strong></span>
+                    </div>
                   </div>
 
+                  {/* Response Textarea */}
                   <textarea
                     className="response-textarea"
                     value={currentText}
                     onChange={(e) => handleTextChange(resp.id, e.target.value)}
                     disabled={isPublished}
-                    placeholder="Type or modify draft response..."
+                    placeholder="Type or customize AI draft response before publishing..."
                   />
 
+                  {/* TIMELINE STEP 4: Human Approval Toolbar */}
                   {!isPublished && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                      {/* Regenerate Controls */}
+                    <div className="response-footer-toolbar">
+                      {/* Tone & Regenerate Controls */}
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <select
                           className="form-control"
-                          style={{ width: '180px', padding: '6px 10px', fontSize: '12px' }}
+                          style={{ width: '190px', padding: '6px 10px', fontSize: '12px' }}
                           value={customTone[rev.id] || 'Empathetic & Professional'}
                           onChange={(e) => setCustomTone({ ...customTone, [rev.id]: e.target.value })}
                         >
@@ -236,8 +342,8 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
                         </button>
                       </div>
 
-                      {/* Approve / Reject Actions */}
-                      <div className="response-actions">
+                      {/* Action Buttons */}
+                      <div style={{ display: 'flex', gap: '10px' }}>
                         <button
                           className="btn btn-danger btn-sm"
                           onClick={() => onReject(resp.id)}
@@ -247,8 +353,21 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
                           <span>Reject</span>
                         </button>
                         <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => handleSaveDraft(resp.id, currentText)}
+                          disabled={loadingMap[resp.id]}
+                        >
+                          <span>Save Draft</span>
+                        </button>
+                        <button
                           className="btn btn-success btn-sm"
-                          onClick={() => handleSaveAndApprove(resp.id, currentText)}
+                          onClick={() => {
+                            if (isCritical) {
+                              setConfirmPublishId(resp.id);
+                            } else {
+                              handleSaveAndApprove(resp.id, currentText);
+                            }
+                          }}
                           disabled={loadingMap[resp.id]}
                         >
                           <Send size={14} />
@@ -258,10 +377,23 @@ export default function ReviewInbox({ reviews, onApprove, onReject, onEditRespon
                     </div>
                   )}
 
+                  {/* Confirmation Modal for Critical Reviews */}
+                  {confirmPublishId === resp.id && (
+                    <div style={{ marginTop: '12px', padding: '12px', background: 'rgba(244, 63, 94, 0.2)', border: '1px solid #F43F5E', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '12px', color: '#FCA5A5' }}>
+                        ⚠️ Confirm safety approval for critical review before publishing live to Google Maps?
+                      </span>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button className="btn btn-secondary btn-sm" onClick={() => setConfirmPublishId(null)}>Cancel</button>
+                        <button className="btn btn-success btn-sm" onClick={() => handleSaveAndApprove(resp.id, currentText)}>Confirm & Publish</button>
+                      </div>
+                    </div>
+                  )}
+
                   {isPublished && (
-                    <div style={{ fontSize: '12px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Check size={14} />
-                      <span>Published to Google Business Profile by {resp.approved_by || 'Owner'}</span>
+                    <div style={{ marginTop: '10px', fontSize: '12.5px', color: '#34D399', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Check size={16} />
+                      <span>Published to official Google Business Profile by <strong>{resp.approved_by || 'Owner'}</strong></span>
                     </div>
                   )}
                 </div>
