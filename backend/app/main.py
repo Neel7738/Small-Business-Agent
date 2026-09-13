@@ -3,8 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database.database import engine, Base, SessionLocal
 from app.database.models import Business, Review
-from app.api import auth, reviews, responses, analytics
+from app.api import auth, reviews, responses, analytics, llm
 from app.api.reviews import sync_google_reviews
+from app.utils.ollama_launcher import ensure_ollama_running
 
 Base.metadata.create_all(bind=engine)
 
@@ -28,14 +29,19 @@ app.include_router(auth.router, prefix=settings.API_PREFIX)
 app.include_router(reviews.router, prefix=settings.API_PREFIX)
 app.include_router(responses.router, prefix=settings.API_PREFIX)
 app.include_router(analytics.router, prefix=settings.API_PREFIX)
+app.include_router(llm.router, prefix=settings.API_PREFIX)
 
 @app.on_event("startup")
 def startup_event():
     """
     On startup:
-    1. Ensures default Business record exists.
-    2. Auto-syncs seed Google reviews into the system if DB is fresh.
+    1. Ensures local Ollama LLM server is active (launches automatically if stopped).
+    2. Ensures default Business record exists.
+    3. Auto-syncs seed Google reviews into the system if DB is fresh.
     """
+    # Auto-start local Ollama LLM if unreachable
+    ensure_ollama_running()
+
     db = SessionLocal()
     try:
         biz = db.query(Business).first()

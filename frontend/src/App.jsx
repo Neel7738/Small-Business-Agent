@@ -10,14 +10,23 @@ import SimulatorModal from './components/SimulatorModal';
 import NotificationToast from './components/NotificationToast';
 
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('reviewpilot_theme') || 'dark';
+  });
   const [activeTab, setActiveTab] = useState('dashboard');
   const [overview, setOverview] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [insights, setInsights] = useState(null);
   const [businessInfo, setBusinessInfo] = useState(null);
+  const [llmStatus, setLlmStatus] = useState(null);
   const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('reviewpilot_theme', theme);
+  }, [theme]);
 
   // Toast Helper
   const addToast = (message, type = 'info') => {
@@ -30,6 +39,24 @@ export default function App() {
 
   const handleDismissToast = (id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const checkLlmStatus = async () => {
+    try {
+      const res = await fetch('/api/llm/status');
+      if (res.ok) {
+        const data = await res.json();
+        setLlmStatus(data);
+        return data;
+      }
+    } catch (err) {
+      console.error('Error checking LLM status:', err);
+      setLlmStatus({
+        status: 'offline',
+        mode: 'heuristic_fallback',
+        message: 'Backend connection error checking LLM status.'
+      });
+    }
   };
 
   const fetchData = async () => {
@@ -61,6 +88,9 @@ export default function App() {
         const insightsData = await insightsRes.json();
         setInsights(insightsData);
       }
+
+      // Local LLM Health Status
+      await checkLlmStatus();
     } catch (err) {
       console.error('Error fetching data from FastAPI backend:', err);
       addToast('Connection error fetching data from backend server', 'danger');
@@ -71,6 +101,8 @@ export default function App() {
 
   useEffect(() => {
     fetchData();
+    const interval = setInterval(checkLlmStatus, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleApprove = async (responseId) => {
@@ -149,8 +181,8 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Interactive Ambient 3D WebGL Background Layer */}
-      <AI3DBackground />
+      {/* Interactive Ambient 3D WebGL / Grid Background Layer */}
+      <AI3DBackground theme={theme} />
 
       {/* Sidebar Navigation */}
       <Sidebar
@@ -170,6 +202,10 @@ export default function App() {
           onRefresh={fetchData}
           criticalCount={criticalCount}
           unansweredCount={unansweredCount}
+          llmStatus={llmStatus}
+          onCheckLlmStatus={checkLlmStatus}
+          theme={theme}
+          onToggleTheme={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
         />
 
         {/* Page View Body */}
@@ -207,6 +243,8 @@ export default function App() {
                 <SettingsPage
                   businessInfo={businessInfo}
                   onConnectGoogle={handleConnectGoogle}
+                  llmStatus={llmStatus}
+                  onCheckLlmStatus={checkLlmStatus}
                 />
               )}
             </>

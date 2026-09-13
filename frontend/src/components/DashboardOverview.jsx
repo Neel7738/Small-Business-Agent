@@ -223,7 +223,7 @@ export default function DashboardOverview({ overview, reviews, onNavigateToRevie
                   <div
                     key={rev.id}
                     style={{
-                      background: 'rgba(0, 0, 0, 0.3)',
+                      background: 'var(--input-bg)',
                       padding: '14px 16px',
                       borderRadius: 'var(--radius-sm)',
                       border: isCritical ? '1px solid #F43F5E' : '1px solid var(--glass-border)',
@@ -234,7 +234,7 @@ export default function DashboardOverview({ overview, reviews, onNavigateToRevie
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontWeight: '700', fontSize: '13px' }}>{rev.reviewer_name}</span>
+                        <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>{rev.reviewer_name}</span>
                         <div>{renderStars(rev.rating)}</div>
                       </div>
                       <div style={{ display: 'flex', gap: '6px' }}>
@@ -248,7 +248,7 @@ export default function DashboardOverview({ overview, reviews, onNavigateToRevie
                         )}
                       </div>
                     </div>
-                    <p style={{ fontSize: '12.5px', color: '#CBD5E1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       "{rev.review_text}"
                     </p>
                   </div>

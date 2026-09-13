@@ -66,7 +66,21 @@ Google Maps Reviews ──> Agent 1: Review Monitor
 
 ## 🚀 Quick Start Guide
 
-### 1. Backend Setup (FastAPI)
+### ⚡ Option A: 1-Click Automated Startup (Recommended)
+
+Simply double-click [`run_all.bat`](file:///c:/Users/NIRAJ/Ai_hackathon/run_all.bat) or run from terminal:
+
+```cmd
+.\run_all.bat
+```
+
+> 🤖 **Automatic Local LLM Launch:** You do **not** need to manually run `ollama run llama3.2:1b`. The system automatically detects and launches the local Ollama LLM in the background!
+
+---
+
+### 🛠️ Option B: Manual Terminal Setup
+
+#### 1. Backend Setup (FastAPI)
 
 ```bash
 # Navigate to backend
@@ -75,10 +89,7 @@ cd backend
 # Activate virtual environment
 ..\.venv\Scripts\activate
 
-# Install dependencies
-pip install -r requirements.txt
-
-# Start FastAPI server
+# Start FastAPI server (auto-launches Ollama LLM on boot)
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -87,16 +98,13 @@ uvicorn app.main:app --reload --port 8000
 
 ---
 
-### 2. Frontend Setup (React + Vite)
+#### 2. Frontend Setup (React + Vite)
 
 In a second terminal:
 
 ```bash
 # Navigate to frontend
 cd frontend
-
-# Install dependencies
-npm install
 
 # Start Vite development server
 npm run dev

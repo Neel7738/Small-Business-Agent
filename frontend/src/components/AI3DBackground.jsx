@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export default function AI3DBackground() {
+export default function AI3DBackground({ theme = 'dark' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -51,7 +51,8 @@ export default function AI3DBackground() {
         vz: (Math.random() - 0.5) * 0.5,
         size: Math.random() * 2.5 + 1.5,
         type: Math.random() > 0.6 ? 'cube' : 'sphere',
-        color: Math.random() > 0.4 ? 'rgba(99, 102, 241, ' : 'rgba(6, 182, 212, '
+        darkColor: Math.random() > 0.4 ? 'rgba(99, 102, 241, ' : 'rgba(6, 182, 212, ',
+        lightColor: Math.random() > 0.4 ? 'rgba(124, 58, 237, ' : 'rgba(14, 165, 233, '
       });
     }
 
@@ -98,6 +99,8 @@ export default function AI3DBackground() {
         projectedNodes.push({ px, py, scale, alpha, node });
       }
 
+      const isLight = theme === 'light';
+
       // Draw connecting lines between近 distances
       for (let i = 0; i < projectedNodes.length; i++) {
         for (let j = i + 1; j < projectedNodes.length; j++) {
@@ -108,11 +111,11 @@ export default function AI3DBackground() {
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < 120) {
-            const lineAlpha = (1 - dist / 120) * 0.12 * Math.min(p1.alpha, p2.alpha);
+            const lineAlpha = (1 - dist / 120) * (isLight ? 0.08 : 0.12) * Math.min(p1.alpha, p2.alpha);
             ctx.beginPath();
             ctx.moveTo(p1.px, p1.py);
             ctx.lineTo(p2.px, p2.py);
-            ctx.strokeStyle = `rgba(99, 102, 241, ${lineAlpha})`;
+            ctx.strokeStyle = isLight ? `rgba(124, 58, 237, ${lineAlpha})` : `rgba(99, 102, 241, ${lineAlpha})`;
             ctx.lineWidth = 0.8 * Math.min(p1.scale, p2.scale);
             ctx.stroke();
           }
@@ -124,7 +127,8 @@ export default function AI3DBackground() {
         const { px, py, scale, alpha, node } = projectedNodes[i];
         const rSize = node.size * scale;
 
-        ctx.fillStyle = `${node.color}${alpha})`;
+        const baseColor = isLight ? node.lightColor : node.darkColor;
+        ctx.fillStyle = `${baseColor}${alpha})`;
 
         if (node.type === 'cube') {
           ctx.fillRect(px - rSize / 2, py - rSize / 2, rSize * 1.5, rSize * 1.5);
@@ -134,10 +138,9 @@ export default function AI3DBackground() {
           ctx.fill();
         }
 
-        // Subtle glow effect for nodes near camera
-        if (scale > 0.8) {
+        if (scale > 0.8 && !isLight) {
           ctx.shadowBlur = 8;
-          ctx.shadowColor = node.color + '0.4)';
+          ctx.shadowColor = baseColor + '0.4)';
         } else {
           ctx.shadowBlur = 0;
         }
@@ -153,7 +156,7 @@ export default function AI3DBackground() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [theme]);
 
   return (
     <canvas
@@ -166,7 +169,7 @@ export default function AI3DBackground() {
         height: '100vh',
         zIndex: 0,
         pointerEvents: 'none',
-        opacity: 0.85
+        opacity: theme === 'light' ? 0.5 : 0.85
       }}
     />
   );

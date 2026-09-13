@@ -24,8 +24,8 @@ export default function InsightsPage({ insights }) {
         className="glass-panel"
         style={{
           marginBottom: '28px',
-          background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.06) 100%)',
-          border: '1px solid rgba(99, 102, 241, 0.3)',
+          background: 'var(--insight-banner-bg)',
+          border: '1px solid var(--insight-banner-border)',
           padding: '24px'
         }}
       >
@@ -35,8 +35,8 @@ export default function InsightsPage({ insights }) {
               <TrendingUp size={20} style={{ color: '#FFFFFF' }} />
             </div>
             <div>
-              <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#FFFFFF' }}>Executive Insights Summary</h3>
-              <p style={{ fontSize: '12px', color: '#A5B4FC' }}>Agent 5 semantic issue aggregation & trend analysis</p>
+              <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--insight-banner-title)' }}>Executive Insights Summary</h3>
+              <p style={{ fontSize: '12px', color: 'var(--insight-banner-sub)' }}>Agent 5 semantic issue aggregation & trend analysis</p>
             </div>
           </div>
 
@@ -52,8 +52,8 @@ export default function InsightsPage({ insights }) {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingLeft: '4px' }}>
             {summaryInsights.map((text, idx) => (
-              <div key={idx} style={{ fontSize: '13.5px', color: '#E2E8F0', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                <span style={{ color: '#A855F7', fontWeight: '800' }}>•</span>
+              <div key={idx} style={{ fontSize: '13.5px', color: 'var(--insight-text-color)', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                <span style={{ color: 'var(--insight-bullet-color)', fontWeight: '800' }}>•</span>
                 <span>{text}</span>
               </div>
             ))}
@@ -66,7 +66,7 @@ export default function InsightsPage({ insights }) {
         {visibleIssues.length === 0 ? (
           <div className="glass-panel" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '50px 20px' }}>
             <CheckCircle2 size={44} style={{ color: '#10B981', marginBottom: '12px' }} />
-            <h3 style={{ fontSize: '18px', fontWeight: '700' }}>Zero Recurring Issues Detected</h3>
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)' }}>Zero Recurring Issues Detected</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '4px' }}>
               Your business review sentiment is healthy across all operational categories.
             </p>
@@ -77,7 +77,7 @@ export default function InsightsPage({ insights }) {
               key={idx}
               className="glass-panel"
               style={{
-                borderLeft: '4px solid var(--accent-violet)',
+                borderTop: '4px solid var(--accent-violet)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between'
@@ -87,14 +87,14 @@ export default function InsightsPage({ insights }) {
                 {/* Header info */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
                   <div>
-                    <h4 style={{ fontSize: '17px', fontWeight: '800' }}>{issue.issue_name}</h4>
+                    <h4 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-main)' }}>{issue.issue_name}</h4>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       Category Issue Tag
                     </span>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                    <span style={{ fontSize: '22px', fontWeight: '800', color: '#A855F7' }}>{issue.frequency}</span>
+                    <span style={{ fontSize: '22px', fontWeight: '800', color: 'var(--accent-violet)' }}>{issue.frequency}</span>
                     <span className={`badge badge-${issue.severity}`}>
                       SEVERITY: {issue.severity.toUpperCase()}
                     </span>
@@ -102,28 +102,28 @@ export default function InsightsPage({ insights }) {
                 </div>
 
                 {/* Trend Summary */}
-                <div style={{ background: 'rgba(0, 0, 0, 0.3)', padding: '12px 14px', borderRadius: 'var(--radius-sm)', marginBottom: '16px' }}>
-                  <div style={{ fontSize: '12px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ background: 'var(--input-bg)', padding: '12px 14px', borderRadius: 'var(--radius-sm)', marginBottom: '16px', border: '1px solid var(--glass-border)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <ArrowUpRight size={14} style={{ color: '#F59E0B' }} />
-                    <span><strong>Trend Analysis:</strong> {issue.trend_summary}</span>
+                    <span style={{ color: 'var(--text-main)' }}><strong>Trend Analysis:</strong> {issue.trend_summary}</span>
                   </div>
                 </div>
 
                 {/* AI Recommendation Box */}
                 <div
                   style={{
-                    background: 'rgba(245, 158, 11, 0.08)',
+                    background: 'var(--warning-bg)',
                     border: '1px solid rgba(245, 158, 11, 0.25)',
                     borderRadius: 'var(--radius-sm)',
                     padding: '14px',
                     marginBottom: '18px'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '800', color: '#FBBF24', marginBottom: '6px', textTransform: 'uppercase' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '800', color: 'var(--warning)', marginBottom: '6px', textTransform: 'uppercase' }}>
                     <Lightbulb size={16} />
                     <span>💡 AI Operational Recommendation</span>
                   </div>
-                  <p style={{ fontSize: '13px', color: '#E2E8F0', lineHeight: '1.5' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.5' }}>
                     {issue.recommendation}
                   </p>
                 </div>
@@ -133,7 +133,7 @@ export default function InsightsPage({ insights }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid var(--glass-border)' }}>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   {createdActions[idx] ? (
-                    <span style={{ fontSize: '12px', color: '#34D399', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ fontSize: '12px', color: '#10B981', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <Check size={14} /> Action Created
                     </span>
                   ) : (
